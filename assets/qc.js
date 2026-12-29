@@ -35,8 +35,9 @@
   // Accepts 1234.5, 1,234.5 (international) and 1,23,456.5 (Indian). A comma is accepted ONLY as a
   // well-formed thousands separator: "1,5" (decimal comma), "1,00,00" and "80,50" are refused, never
   // silently read as 15, 10000 or 8050.
-  var INTL = /^\d{1,3}(,\d{3})+$/;
-  var INDIAN = /^\d{1,2}(,\d{2})*,\d{3}$/;
+  // The first group never starts with 0: "0,123" is a decimal comma (0.123), not 123.
+  var INTL = /^[1-9]\d{0,2}(,\d{3})+$/;
+  var INDIAN = /^[1-9]\d?(,\d{2})*,\d{3}$/;
   function parseNumber(text) {
     var t = String(text == null ? "" : text).trim();
     if (t === "") return { ok: false, error: "empty" };

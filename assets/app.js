@@ -383,7 +383,7 @@
       var cells = [runLabel(j.entry)];
       ctl.forEach(function (c) {
         var o = j.obs.filter(function (x) { return x.controlId === c.id; })[0];
-        cells.push({ text: o ? o.value + " (" + Q.zText(o.cls.z) + ")" : (j.entry.expected.indexOf(c.id) >= 0 ? "NOT RUN" : "—"), num: 1 });
+        cells.push({ text: o ? o.value + " " + analyteOf(aid).unit + " (" + Q.zText(o.cls.z) + ")" : (j.entry.expected.indexOf(c.id) >= 0 ? "NOT RUN" : "—"), num: 1 });
       });
       var st = el("div"); st.appendChild(chip(j.status)); st.appendChild(violationList(j));
       cells.push({ node: st });
@@ -452,8 +452,8 @@
   function statsTable(month, aid) {
     var rows = Q.monthStats(ST, EV, month).filter(function (r) { return !aid || Q.byId(ST.controls, r.controlId).analyteId === aid; }).map(function (r) {
       var c = Q.byId(ST.controls, r.controlId), a = analyteOf(c.analyteId), d = Math.min(6, dp(r.targetSd) + 2);
-      return { cells: [a.name + " · " + ctlName(c), "mean " + r.targetMean + ", SD " + r.targetSd, { text: String(r.n), num: 1 }, { text: String(r.excluded), num: 1 },
-        { text: fix(r.mean, d), num: 1 }, { text: fix(r.sd, d), num: 1 }, { text: r.cv === null ? "—" : r.cv.toFixed(2) + "%", num: 1 },
+      return { cells: [a.name + " · " + ctlName(c), "mean " + r.targetMean + ", SD " + r.targetSd + " " + a.unit, { text: String(r.n), num: 1 }, { text: String(r.excluded), num: 1 },
+        { text: fix(r.mean, d) + (r.mean === null ? "" : " " + a.unit), num: 1 }, { text: fix(r.sd, d) + (r.sd === null ? "" : " " + a.unit), num: 1 }, { text: r.cv === null ? "—" : r.cv.toFixed(2) + "%", num: 1 },
         { text: r.bias === null ? "—" : signed(r.bias, 2) + "% vs " + r.refMean, num: 1 }, r.notes.join("; ")] };
     });
     return rows.length ? table(["Control lot", "Target in force", "n used", "Rejected-run values left out", "Mean", "SD", "CV", "Bias", "Notes"], rows) :
@@ -488,7 +488,7 @@
         });
         rec.appendChild(b);
       }
-      return { cells: [e.date, a.name, e.scheme + " · " + e.sample, { text: e.result + " " + a.unit, num: 1 }, { text: e.peerMean + (e.peerSd ? " ± " + e.peerSd : ""), num: 1 },
+      return { cells: [e.date, a.name, e.scheme + " · " + e.sample, { text: e.result + " " + a.unit, num: 1 }, { text: e.peerMean + (e.peerSd ? " ± " + e.peerSd : "") + " " + a.unit, num: 1 },
         { text: v.dev === null ? "—" : signed(v.dev, 2) + "%", num: 1 }, { text: v.sdi === null ? "no peer SD" : signed(v.sdi, 2), num: 1 },
         v.band || "—", e.verdict || "not yet received", { node: rec }] };
     });

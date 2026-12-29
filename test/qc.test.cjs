@@ -280,3 +280,15 @@ test("append never mutates the state it is given", () => {
   Q.append(L.s, ok(Q.buildRun(L.s, { analyteId: L.a, runDate: day(2), runNo: "1", values: { [L.c1]: "100" } }, NOW)).entry);
   assert.equal(JSON.stringify(L.s), before);
 });
+
+/* Review: a group that starts with 0 is not a thousands separator. "0,123" is a decimal comma
+   (0.123), never 123. */
+test("numbers: a comma group with a leading zero is refused, not read as thousands", () => {
+  for (const bad of ["0,123", "00,123", "0,100,000", "-0,250"]) {
+    const r = Q.parseNumber(bad);
+    assert.equal(r.ok, false, bad + " read as " + r.text);
+  }
+  assert.equal(Q.parseNumber("10,000").text, "10000");
+  assert.equal(Q.parseNumber("1,000.5").text, "1000.5");
+  assert.equal(Q.parseNumber("10,00,000").text, "1000000");
+});
