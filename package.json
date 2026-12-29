@@ -1,0 +1,6 @@
+{
+  "name": "lab-qc-westgard-rules-levey-jennings",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

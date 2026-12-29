@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Lab QC: Westgard rules &amp; Levey-Jennings charts · Open MSME</title>
+  <meta name="description" content="Record daily internal QC values against each control lot's mean and SD, see Levey-Jennings charts, Westgard 1-3s, 2-2s, R-4s, 4-1s and 10x flags, monthly CV and bias, and an EQAS/PT log. Free, runs offline in your browser, for clinical laboratories in India.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Lab QC: Westgard rules &amp; Levey-Jennings charts · Open MSME">
+  <meta property="og:description" content="Daily IQC, Westgard multirule, monthly CV and bias, EQAS/PT log and a printable QC evidence file. Nothing leaves your browser.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">lab QC</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Health · India</div>
+        <h1>Lab QC: Westgard rules &amp; Levey-Jennings charts</h1>
+        <p class="lede">Set each control lot's mean and SD, record the day's control values, and see every run judged by the Westgard rules 1-3s, 2-2s, R-4s, 4-1s and 10x, with Levey-Jennings charts, monthly CV and bias, an EQAS/PT log and a printable QC evidence file.</p>
+        <div class="who">
+          <span class="pill">Clinical laboratories</span>
+          <span class="pill reg">ISO 15189 · NABL internal QC &amp; EQAS</span>
+          <span class="pill">Runs offline in this browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div id="broken" class="banner bad" hidden></div>
+      <div id="savefail" class="banner bad" role="alert" hidden></div>
+
+      <div class="banner">
+        <h2>What this tool decides, and what it does not</h2>
+        <p><strong>The means and SDs are yours.</strong> The tool ships no target value for any control. Every run is judged against the mean and SD you set for that lot, and the result is only as good as those figures. Each value keeps a copy of the mean and SD it was judged against, so a later revision cannot re-judge a past run.</p>
+        <p><strong>"Accept" means no rejection rule was broken.</strong> It does not mean the run is clinically acceptable, and it does not make the laboratory compliant or accredited. A run with a control level missing is <strong>incomplete</strong>, never accepted.</p>
+        <p><strong>The evidence file is this tool's own working layout.</strong> Neither ISO 15189 nor NABL prescribes this layout. Check it against your quality manual and what your assessor asks for.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" id="tab-setup" aria-controls="p-setup" aria-selected="true" data-tab="setup">Setup</button>
+        <button type="button" role="tab" id="tab-record" aria-controls="p-record" aria-selected="false" tabindex="-1" data-tab="record">Record run</button>
+        <button type="button" role="tab" id="tab-charts" aria-controls="p-charts" aria-selected="false" tabindex="-1" data-tab="charts">Charts &amp; runs</button>
+        <button type="button" role="tab" id="tab-stats" aria-controls="p-stats" aria-selected="false" tabindex="-1" data-tab="stats">Monthly stats</button>
+        <button type="button" role="tab" id="tab-eqas" aria-controls="p-eqas" aria-selected="false" tabindex="-1" data-tab="eqas">EQAS / PT</button>
+        <button type="button" role="tab" id="tab-evidence" aria-controls="p-evidence" aria-selected="false" tabindex="-1" data-tab="evidence">Evidence file</button>
+        <button type="button" role="tab" id="tab-log" aria-controls="p-log" aria-selected="false" tabindex="-1" data-tab="log">Log &amp; backup</button>
+      </div>
+
+      <section class="card panel" role="tabpanel" id="p-setup" aria-labelledby="tab-setup">
+        <h2>Laboratory</h2>
+        <div class="field">
+          <label for="lab-name">Laboratory name <span class="hint">printed on the evidence file</span></label>
+          <div class="inp"><input id="lab-name" type="text" autocomplete="organization" placeholder="Name of your laboratory"></div>
+        </div>
+
+        <h2 class="mt">Analytes</h2>
+        <p class="sub">One entry per test as your analyser reports it. Names that differ only in case, spaces or punctuation are treated as the same analyte. An analyte cannot be renamed later, because its runs are read against it.</p>
+        <div class="row3">
+          <div class="field"><label for="an-name">Analyte</label><div class="inp"><input id="an-name" type="text" placeholder="e.g. Glucose"></div></div>
+          <div class="field"><label for="an-unit">Unit</label><div class="inp"><input id="an-unit" type="text" placeholder="e.g. mg/dL"></div></div>
+          <div class="field end"><button class="btn primary" id="an-add" type="button">Add analyte</button></div>
+        </div>
+        <div class="errs" id="an-err" role="alert"></div>
+        <div id="an-list"></div>
+
+        <h2 class="mt">Control lots</h2>
+        <p class="sub">A control is one level of one control material lot for one analyte. When a lot changes, add the new lot. Untick <em>expected in each run</em> for a lot you no longer run; past runs keep the list of levels that was expected when they were recorded.</p>
+        <div class="row3">
+          <div class="field"><label for="ct-an">Analyte</label><select id="ct-an"></select></div>
+          <div class="field"><label for="ct-level">Level</label><div class="inp"><input id="ct-level" type="text" placeholder="e.g. Level 1"></div></div>
+          <div class="field"><label for="ct-lot">Lot number</label><div class="inp"><input id="ct-lot" type="text" placeholder="from the vial"></div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="ct-exp">Lot expiry <span class="hint">optional</span></label><div class="inp"><input id="ct-exp" type="date"></div></div>
+          <div class="field end"><button class="btn primary" id="ct-add" type="button">Add control lot</button></div>
+        </div>
+        <div class="errs" id="ct-err" role="alert"></div>
+        <div id="ct-list"></div>
+
+        <h2 class="mt">Mean and SD for a lot</h2>
+        <p class="sub">Set the mean and SD the lot is charted and judged against, and say where they come from: the manufacturer's insert (often provisional), or your own data, for example 20 runs. A new mean and SD can only apply <strong>from a date after the lot's last recorded run</strong>, so that past runs keep the target they were judged against. The optional reference mean (a peer-group or manufacturer mean) is used only for <strong>bias</strong>. Without one, no bias is computed, because bias measured against your own mean is close to zero by construction.</p>
+        <div class="row3">
+          <div class="field"><label for="tg-ct">Control lot</label><select id="tg-ct"></select></div>
+          <div class="field"><label for="tg-from">Applies from</label><div class="inp"><input id="tg-from" type="date"></div></div>
+          <div class="field"><label for="tg-source">Source of mean and SD</label><div class="inp"><input id="tg-source" type="text" placeholder="e.g. lab-established, 20 runs"></div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="tg-mean">Mean</label><div class="inp"><input id="tg-mean" type="text" inputmode="decimal" placeholder="e.g. 0.00"></div></div>
+          <div class="field"><label for="tg-sd">SD</label><div class="inp"><input id="tg-sd" type="text" inputmode="decimal" placeholder="greater than 0"></div></div>
+          <div class="field"><label for="tg-ref">Reference mean for bias <span class="hint">optional</span></label><div class="inp"><input id="tg-ref" type="text" inputmode="decimal" placeholder="peer or manufacturer"></div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="tg-refsrc">Source of reference mean</label><div class="inp"><input id="tg-refsrc" type="text" placeholder="e.g. peer report, Oct cycle"></div></div>
+          <div class="field end"><button class="btn primary" id="tg-add" type="button">Save mean and SD</button></div>
+        </div>
+        <p class="src" id="tg-preview"></p>
+        <div class="errs" id="tg-err" role="alert"></div>
+        <div id="tg-list"></div>
+      </section>
+
+      <section class="card panel" role="tabpanel" id="p-record" aria-labelledby="tab-record" hidden>
+        <h2 id="rec-title">Record a control run</h2>
+        <p class="sub">Enter the control values for one run of one analyte. A blank level is recorded as <strong>not run</strong>, and the run then shows as incomplete. The run date is the date you ran the controls; the recording time comes from this device's clock and is kept separately. Saved runs are never edited: a mistake is corrected by a new version with a reason, and both stay in the log.</p>
+        <div id="rec-correcting" class="note" hidden></div>
+        <div class="row3">
+          <div class="field"><label for="rn-an">Analyte</label><select id="rn-an"></select></div>
+          <div class="field"><label for="rn-date">Run date</label><div class="inp"><input id="rn-date" type="date"></div><button class="linkbtn" id="rn-today" type="button">Use today's date</button></div>
+          <div class="field"><label for="rn-no">Run number that day</label><div class="inp"><input id="rn-no" type="text" inputmode="numeric" value="1"></div></div>
+        </div>
+        <div id="rn-values"></div>
+        <div class="field" id="rn-reason-wrap" hidden><label for="rn-reason">Reason for the correction</label><div class="inp"><input id="rn-reason" type="text" placeholder="what was wrong in the earlier version"></div></div>
+        <div class="btnrow">
+          <button class="btn primary" id="rn-save" type="button">Save run</button>
+          <button class="btn ghost" id="rn-cancel" type="button" hidden>Cancel correction</button>
+        </div>
+        <div class="errs" id="rn-err" role="alert"></div>
+        <div id="rn-result" aria-live="polite"></div>
+      </section>
+
+      <section class="card panel" role="tabpanel" id="p-charts" aria-labelledby="tab-charts" hidden>
+        <h2>Levey-Jennings charts and run list</h2>
+        <div class="row3">
+          <div class="field"><label for="ch-an">Analyte</label><select id="ch-an"></select></div>
+          <div class="field"><label for="ch-month">Month (by run date)</label><select id="ch-month"></select></div>
+        </div>
+        <p class="sub">Each chart plots the month's values in SD units from the mean in force for each run, so a lot whose target was revised within the month stays on one scale. Points beyond ±4SD are drawn at the edge as an arrow and labelled. The rules are applied over the analyte's <strong>whole</strong> history, not just this month: a 10x pattern that started last month is still caught.</p>
+        <div id="ch-out"></div>
+      </section>
+
+      <section class="card panel" role="tabpanel" id="p-stats" aria-labelledby="tab-stats" hidden>
+        <h2>Monthly mean, SD, CV and bias</h2>
+        <div class="row3"><div class="field"><label for="st-month">Month (by run date)</label><select id="st-month"></select></div></div>
+        <p class="sub">One row per control lot and per mean/SD in force. SD is the sample SD (n − 1); CV = SD ÷ mean × 100; bias = (month mean − reference mean) ÷ reference mean × 100. Values from <strong>rejected</strong> runs are left out and counted in their own column; values from runs with a warning or a missing level are included. Shown to 2 decimals more than the values, CV and bias to 2 decimals.</p>
+        <div id="st-out"></div>
+      </section>
+
+      <section class="card panel" role="tabpanel" id="p-eqas" aria-labelledby="tab-eqas" hidden>
+        <h2>EQAS / proficiency testing results</h2>
+        <p class="sub">Log each EQAS / PT sample as the provider reported it. The tool works out % deviation from the peer or assigned value and, if you give the peer SD, an SDI with the conventional ISO 13528 band. <strong>Your provider's evaluation is the one that counts</strong>: record it in <em>provider's verdict</em>. Their criteria and their SD may differ from the SD you enter here.</p>
+        <div id="eq-correcting" class="note" hidden></div>
+        <div class="row3">
+          <div class="field"><label for="eq-an">Analyte</label><select id="eq-an"></select></div>
+          <div class="field"><label for="eq-scheme">Scheme / provider</label><div class="inp"><input id="eq-scheme" type="text" placeholder="name of the EQAS programme"></div></div>
+          <div class="field"><label for="eq-sample">Cycle / sample ID</label><div class="inp"><input id="eq-sample" type="text" placeholder="as on the report"></div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="eq-date">Date tested</label><div class="inp"><input id="eq-date" type="date"></div></div>
+          <div class="field"><label for="eq-result">Your result</label><div class="inp"><input id="eq-result" type="text" inputmode="decimal"></div></div>
+          <div class="field"><label for="eq-pm">Peer / assigned value</label><div class="inp"><input id="eq-pm" type="text" inputmode="decimal"></div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="eq-psd">Peer SD <span class="hint">optional</span></label><div class="inp"><input id="eq-psd" type="text" inputmode="decimal"></div></div>
+          <div class="field"><label for="eq-verdict">Provider's verdict</label>
+            <select id="eq-verdict">
+              <option value="">not yet received</option>
+              <option value="acceptable">acceptable</option>
+              <option value="not acceptable">not acceptable</option>
+              <option value="not evaluated by provider">not evaluated by provider</option>
+            </select></div>
+          <div class="field" id="eq-reason-wrap" hidden><label for="eq-reason">Reason for the correction</label><div class="inp"><input id="eq-reason" type="text"></div></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="eq-save" type="button">Save EQAS result</button>
+          <button class="btn ghost" id="eq-cancel" type="button" hidden>Cancel correction</button>
+        </div>
+        <div class="errs" id="eq-err" role="alert"></div>
+        <div id="eq-list"></div>
+      </section>
+
+      <section class="card panel" role="tabpanel" id="p-evidence" aria-labelledby="tab-evidence" hidden>
+        <h2>QC evidence file</h2>
+        <div class="row3"><div class="field"><label for="ev-month">Month (by run date)</label><select id="ev-month"></select></div></div>
+        <p class="sub">One month, every analyte: the lots and their targets with sources, the Levey-Jennings charts, every run with its rule flags, corrections and corrective actions, the monthly statistics and the EQAS results. Print it, or save it as PDF from the print dialog.</p>
+        <div class="btnrow"><button class="btn primary" id="ev-print" type="button">Print / save as PDF</button></div>
+        <div id="ev-out" class="report"></div>
+      </section>
+
+      <section class="card panel" role="tabpanel" id="p-log" aria-labelledby="tab-log" hidden>
+        <h2>Entry log and backup</h2>
+        <p class="sub">Every target, run, correction, withdrawal, corrective action and EQAS result, in the order it was recorded. Nothing in it can be edited or deleted from this page. It is <strong>append-only, not tamper-evident</strong>: anyone with access to this browser profile could alter the stored data directly, and this tool would not detect it. Keep the printed evidence file and a JSON backup.</p>
+        <div class="btnrow">
+          <button class="btn ghost" id="lg-export" type="button">Download backup (JSON)</button>
+          <button class="btn ghost" id="lg-import" type="button">Restore from backup</button>
+          <input type="file" id="lg-file" accept="application/json,.json" hidden>
+        </div>
+        <p class="src" id="lg-note" role="status"></p>
+        <div id="lg-out"></div>
+      </section>
+
+      <section class="prose">
+        <h2>How a run is judged</h2>
+        <p>For each control value the tool takes its distance from the lot's mean and compares it with 1, 2 and 3 SD. The comparison is done in exact decimals, so 106 against a mean of 100 and SD of 2 is exactly 3SD and does <strong>not</strong> exceed it. "Exceeds" means strictly beyond the limit, as the rules are worded by Westgard QC.</p>
+        <ul>
+          <li><strong>1-3s</strong>: one value beyond ±3SD. Reject.</li>
+          <li><strong>2-2s</strong>: two consecutive values beyond the same 2SD limit, either two levels in one run or the same level in two consecutive runs. Reject.</li>
+          <li><strong>R-4s</strong>: in one run, one value beyond +2SD and another beyond −2SD. Applied within a run only, never across runs. Reject.</li>
+          <li><strong>4-1s</strong>: four consecutive values beyond the same 1SD limit, on one level across runs or across levels. Reject.</li>
+          <li><strong>10x</strong>: ten consecutive values on the same side of the mean, on one level across runs or across levels. A value exactly on the mean breaks the sequence. Reject.</li>
+          <li><strong>1-2s</strong>: one value beyond ±2SD with no rejection rule broken. Shown as a warning; the run is not rejected on this alone. Every rejection rule is checked on every run; there is no 1-2s "trigger" step, as Westgard QC describes for computer use.</li>
+        </ul>
+        <p><strong>Across-run rules use the whole history, in run-date order.</strong> A run entered late is slotted in by its run date and run number, and the rules are re-applied in that order. Values from rejected runs still count in later windows, because dropping them could hide a developing shift. A withdrawn run, for example one entered against the wrong analyte, does not count. Across levels, the measurements of one analyte are read run by run, in the order the levels were added.</p>
+        <p><strong>Status, in order of precedence:</strong> reject (any rejection rule) · incomplete (an expected level not recorded) · accept with 1-2s warning · accept.</p>
+
+        <details class="assumptions">
+          <summary>Assumptions, arithmetic and what is not here</summary>
+          <p><strong>Numbers.</strong> Values are typed as decimals with a full stop. A comma is accepted only as a thousands separator in Indian (1,00,000) or international (100,000) grouping; anything else, such as 1,5, is refused with a message rather than read as 15. The page shows how it read each value before you save.</p>
+          <p><strong>Statistics.</strong> Sums and squares are exact; only the square root and the final divisions use ordinary floating point, for display. Monthly figures are grouped by run date, not recording date.</p>
+          <p><strong>Lots.</strong> Each lot keeps its own history, so a 10x or 4-1s pattern that runs across a lot change is not joined up. Review the first runs of a new lot with that in mind.</p>
+          <p><strong>Rule selection.</strong> All five rejection rules are applied to every analyte. Choosing a smaller rule set per test from its sigma metric is not built in.</p>
+          <p><strong>Your data stays here.</strong> Everything is held in this browser's local storage on this device. No account, no server, no network call. Nothing syncs between devices or browsers. Two windows of the same browser see the same register, and a save from a window that is out of date is refused. Anyone who can use this browser profile can read the register. The data holds control values and EQAS results, not patient results; do not type patient identifiers into any field.</p>
+        </details>
+
+        <details class="assumptions">
+          <summary>Worked example (made-up numbers)</summary>
+          <p>Glucose Level 1, mean 100 mg/dL, SD 2. Level 2, mean 250, SD 5. <em>These figures are invented to show the arithmetic. Do not use them as targets.</em></p>
+          <p>Run 1: L1 = 104.2 (+2.10SD), L2 = 251 (+0.20SD). L1 is beyond +2SD and nothing else is broken: <strong>accept with 1-2s warning</strong>.</p>
+          <p>Run 2, next day: L1 = 104.4 (+2.20SD), L2 = 249 (−0.20SD). L1 is beyond +2SD for the second consecutive run: <strong>2-2s across runs, reject</strong>.</p>
+          <p>Run 3: L1 = 104.1 (+2.05SD), L2 = 239.5 (−2.10SD). One level beyond +2SD, the other beyond −2SD in the same run: <strong>R-4s</strong>. L1 is also beyond +2SD for the third consecutive run: <strong>2-2s</strong> again. Reject.</p>
+          <p>Monthly SD for L1 values 98, 100, 102 and 104: mean 101; squared deviations 9 + 1 + 1 + 9 = 20; 20 ÷ 3 = 6.667; √6.667 = 2.582. CV = 2.582 ÷ 101 × 100 = 2.56%.</p>
+        </details>
+
+        <h2>The rules this tool names</h2>
+        <ul>
+          <li><strong>ISO 15189:2022</strong>, Medical laboratories: requirements for quality and competence. Its process requirements (clause 7) cover internal quality control and participation in external quality assessment. This tool keeps the records; it does not tell you the frequency or rule set your laboratory must use.</li>
+          <li><strong>NABL 112</strong>, Specific criteria for accreditation of medical laboratories, with the NABL 112B guidance document. A 2026 review describes it as requiring two levels of IQC daily (once per shift in 24×7 laboratories), Levey-Jennings charts with Westgard rules, mean, SD and CV% recalculated monthly, and EQA/PT participation for all applicable tests. <strong>Check the current issue of NABL 112 itself.</strong> This tool does not quote its issue number or clauses.</li>
+          <li><strong>Westgard multirule QC</strong>, the rule definitions as published by Westgard QC.</li>
+          <li><strong>ISO 13528:2022</strong>, cl. 9.4.2: the conventional z-score bands used for the SDI band here (|z| ≤ 2 satisfactory; 2 &lt; |z| &lt; 3 questionable; |z| ≥ 3 unsatisfactory). Your EQAS provider's own criteria take precedence.</li>
+        </ul>
+
+        <h2>Alongside this tool</h2>
+        <ul>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/lab-report-generator-qr-verify/">Lab report generator + QR verify</a>: the patient report that this QC stands behind.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/lab-sample-barcode-chain-custody/">Lab sample barcode chain-of-custody</a>: sample tracking before the analyser.</li>
+        </ul>
+
+        <div class="note">A QC register and a rule engine, not an accreditation. It does not make the laboratory compliant or accredited, it does not replace your quality manager's review, and it decides nothing your own targets and your own control values do not already say.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/qc.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
